@@ -9,13 +9,13 @@
 
 ## Resumen académico
 
-Este informe estudia cómo los paradigmas, las reglas léxicas y la sintaxis influyen en la expresión y ejecución de programas. Compara los paradigmas imperativo, orientado a objetos, funcional, lógico y concurrente; analiza las estructuras morfológicas y sintácticas de R, Python, Rust y Mojo; y presenta un benchmark de la criba de Eratóstenes para R, Python y Rust. Con N = 10 000 000, las medias observadas fueron 1 537,76 ms para R, 1 032,53 ms para Python y 30,31 ms para Rust, con el mismo conteo validado de 664 579 primos. Mojo no se midió porque no se dispone de un entorno compatible habilitado. Finalmente, se especifica AERO, un DSL académico para describir misiones simuladas de drones, con reglas léxicas, gramática, contratos de seguridad y dos programas operativos. Las mediciones se limitan a este equipo y a estas implementaciones; no constituyen una clasificación universal.
+Este informe estudia cómo los paradigmas, las reglas léxicas y la sintaxis influyen en la expresión y ejecución de programas. Compara los paradigmas imperativo, orientado a objetos, funcional, lógico y concurrente; analiza las estructuras morfológicas y sintácticas de R, Python, Rust y Mojo; y presenta un benchmark de la criba de Eratóstenes para R, Python, Rust y Mojo. Con N = 10 000 000, las medias observadas fueron 2 761,63 ms para R, 1 439,33 ms para Python, 201,97 ms para Mojo y 87,35 ms para Rust, con el mismo conteo validado de 664 579 primos. Las mediciones se hicieron en Ubuntu 24.04 sobre WSL 2. Finalmente, se especifica AERO, un DSL académico para describir misiones simuladas de drones, con reglas léxicas, gramática, contratos de seguridad y dos programas operativos. Las mediciones se limitan a este equipo y a estas implementaciones; no constituyen una clasificación universal.
 
 ## Introducción
 
 Un lenguaje de programación articula convenciones léxicas que convierten caracteres en tokens, reglas sintácticas que organizan esos tokens y una semántica que determina su significado y ejecución. El estudio de estos niveles ayuda a explicar por qué dos programas que resuelven el mismo problema pueden diferir en legibilidad, control de recursos y costo de ejecución.
 
-Este trabajo relaciona los paradigmas de programación con los mecanismos concretos de R, Python, Rust y Mojo; mide una carga común en los entornos disponibles; y aplica los conceptos de diseño de lenguajes en AERO, una propuesta de DSL para supervisión de misiones de drones dentro de un simulador. La guía contiene inconsistencias entre su sección específica de actividades y el esquema general del informe; se documenta la interpretación adoptada en la Actividad II.
+Este trabajo relaciona los paradigmas de programación con los mecanismos concretos de R, Python, Rust y Mojo; mide una carga común en un mismo entorno Linux (WSL 2); y aplica los conceptos de diseño de lenguajes en AERO, una propuesta de DSL para supervisión de misiones de drones dentro de un simulador. La guía contiene inconsistencias entre su sección específica de actividades y el esquema general del informe; se documenta la interpretación adoptada en la Actividad II.
 
 ## Desarrollo
 
@@ -113,8 +113,8 @@ El análisis léxico describe cómo se convierten caracteres en tokens; el anál
 |---|---|---|
 | R | Lenguaje dinámico para estadística y gráficos. La implementación de referencia evalúa expresiones en un entorno de ejecución; sus operaciones vectorizadas pueden evitar bucles interpretados, pero no toda operación en R es vectorizada. | [criba.R](../Codigo/Benchmark/R/criba.R) |
 | Python | Lenguaje dinámico de propósito general. CPython compila el fuente a bytecode y lo ejecuta en su máquina virtual. El GIL caracteriza la configuración convencional de CPython, pero esta prueba es monohilo y no mide concurrencia. | [criba.py](../Codigo/Benchmark/Python/criba.py) |
-| Rust | Lenguaje de sistemas con tipos estáticos, propiedad y préstamos. Cargo compila la versión `release` a un ejecutable nativo para el target GNU de Windows; la prueba no incluye el tiempo de compilación. | [main.rs](../Codigo/Benchmark/Rust/src/main.rs) y [Cargo.toml](../Codigo/Benchmark/Rust/Cargo.toml) |
-| Mojo | Lenguaje de sistemas con sintaxis familiar a Python y compilación basada en MLIR/LLVM (Modular, s. f.-a). Se incluye el análisis formal, pero no hay ejecución ni cifras: este equipo no dispone de un entorno Mojo habilitado. | No medido; no se presenta fuente compilada como funcional. |
+| Rust | Lenguaje de sistemas con tipos estáticos, propiedad y préstamos. Cargo compila la versión `release` a un ejecutable nativo para el target GNU de Linux; la prueba no incluye el tiempo de compilación. | [main.rs](../Codigo/Benchmark/Rust/src/main.rs) y [Cargo.toml](../Codigo/Benchmark/Rust/Cargo.toml) |
+| Mojo | Lenguaje de sistemas con sintaxis familiar a Python y compilación basada en MLIR/LLVM (Modular, s. f.-a). Se compila con `mojo build` a un ejecutable nativo en Linux (WSL 2); la prueba no incluye el tiempo de compilación. | [criba.mojo](../Codigo/Benchmark/Mojo/criba.mojo) |
 
 ### 3. Análisis morfológico y léxico
 
@@ -219,20 +219,20 @@ El esquema destaca la sintaxis de bloques indentados y las cabeceras con `:` que
 
 ### 5. Benchmarking reproducible
 
-Se ejecutó la misma criba iterativa de Eratóstenes para contar primos `p` con `2 ≤ p ≤ N`, con `N = 10 000 000`. El ejecutor realizó una compilación Rust `release`, una ejecución de calentamiento descartada y cinco mediciones por lenguaje; comprobó el resultado conocido `π(10 000 000) = 664 579` en cada corrida y rotó el orden de los lenguajes en las repeticiones.
+Se ejecutó la misma criba iterativa de Eratóstenes para contar primos `p` con `2 ≤ p ≤ N`, con `N = 10 000 000`. El ejecutor realizó una compilación Rust `release` y una de Mojo, una ejecución de calentamiento descartada y cinco mediciones por lenguaje; comprobó el resultado conocido `π(10 000 000) = 664 579` en cada corrida y rotó el orden de los lenguajes en las repeticiones.
 
 | Lenguaje | Versión del entorno | Ejecución | N | Primos | Mediciones | Media (ms) | Desv. estándar (ms) | Pico de memoria (MB) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Python | CPython 3.14.5 | Bytecode / VM | 10 000 000 | 664 579 | 5 | 1 032,53 | 9,86 | 20,12 |
-| R | R 4.6.2 | `Rterm.exe` | 10 000 000 | 664 579 | 5 | 1 537,76 | 9,25 | 109,75 |
-| Rust | rustc 1.100.1, `x86_64-pc-windows-gnu` | Binario nativo `release` | 10 000 000 | 664 579 | 5 | 30,31 | 2,82 | 12,80 |
-| Mojo | No instalado | No ejecutado | — | — | — | N/D | N/D | N/D |
+| Python | CPython 3.12.3 | Bytecode / VM | 10 000 000 | 664 579 | 5 | 1 439,33 | 31,82 | 19,16 |
+| R | R 4.3.3 | `Rscript` | 10 000 000 | 664 579 | 5 | 2 761,63 | 47,86 | 100,96 |
+| Rust | rustc 1.100.1, `x86_64-unknown-linux-gnu` | Binario nativo `release` | 10 000 000 | 664 579 | 5 | 87,35 | 6,87 | 11,38 |
+| Mojo | Mojo 1.2.0 | Binario nativo (`mojo build`) | 10 000 000 | 664 579 | 5 | 201,97 | 14,74 | 19,42 |
 
-**Equipo:** AMD Ryzen 5 5600GT with Radeon Graphics, 12 procesadores lógicos, 15,40 GiB de RAM física y Windows 11 Pro de 64 bits. Las cifras detalladas también están en [benchmark_results.csv](benchmark_results.csv).
+**Equipo:** AMD Ryzen 5 7520U with Radeon Graphics, 8 procesadores lógicos, 7,38 GiB de RAM asignada a WSL 2 y Ubuntu 24.04 sobre Windows 11 Pro. Las cuatro mediciones se hicieron en este mismo entorno. Las cifras detalladas también están en [benchmark_results.csv](benchmark_results.csv).
 
-En Windows se mide el pico de conjunto de trabajo del proceso que ejecuta el algoritmo. Para R se invoca `Rterm.exe` directamente: `Rscript.exe` actúa como lanzador y medir solamente ese proceso subestimaba de forma importante la memoria del intérprete. La configuración de ejecución, compilación, muestreo y validación está en [README.md](../Codigo/Benchmark/README.md).
+En Linux se mide el pico de memoria residente (`VmHWM`) del proceso que ejecuta el algoritmo. Los fuentes y binarios se copian al sistema de archivos de Linux para no medir el acceso a `/mnt/c`. La configuración de ejecución, compilación, muestreo y validación está en [README.md](../Codigo/Benchmark/README.md).
 
-El orden de tiempos en este equipo fue Rust, Python y R. No es una clasificación universal: Rust fue compilado con optimización `release`, y las implementaciones usan representaciones de datos distintas. El tiempo incluye iniciar el intérprete o ejecutable, pero excluye compilar Rust. La medición es monohilo y no permite concluir rendimiento relativo en tareas vectorizadas, paralelas, de E/S o de GPU. Mojo queda fuera de cualquier comparación empírica hasta que se ejecute en un entorno compatible.
+El orden de tiempos en este equipo fue Rust, Mojo, Python y R. No es una clasificación universal: Rust y Mojo se compilaron con optimizaciones, y las implementaciones usan representaciones de datos distintas. El tiempo incluye iniciar el intérprete o ejecutable, pero excluye compilar Rust y Mojo. La medición es monohilo y no permite concluir rendimiento relativo en tareas vectorizadas, paralelas, de E/S o de GPU. Las cifras corresponden a WSL 2 y no a un Linux instalado directamente en el equipo.
 
 ## Actividad III. Especificación del DSL AERO
 
@@ -507,7 +507,7 @@ fin_mision
 
 La comparación conceptual muestra que cada paradigma organiza de manera distinta el estado, el control y la composición, y que los lenguajes de propósito general combinan varios enfoques. El análisis léxico y sintáctico hace visible cómo estas decisiones se expresan en tokens, bloques, funciones y estructuras de control.
 
-En el benchmark ejecutado, Rust obtuvo el menor tiempo medio, seguido de Python y R; esta observación corresponde únicamente a la criba implementada, al equipo registrado y a la configuración indicada. La ejecución incluye el inicio del proceso, excluye la compilación de Rust y no permite inferir el rendimiento de otros algoritmos o cargas. Mojo queda pendiente de medición, por lo que no se le atribuyen resultados.
+En el benchmark ejecutado, Rust obtuvo el menor tiempo medio, seguido de Mojo, Python y R; esta observación corresponde únicamente a la criba implementada, al equipo registrado y a la configuración indicada. La ejecución incluye el inicio del proceso, excluye la compilación de Rust y Mojo y no permite inferir el rendimiento de otros algoritmos o cargas.
 
 AERO ilustra cómo un DSL puede acercar la sintaxis al dominio de una misión y hacer explícitos unidades, lecturas inválidas y estados de seguridad. Sus ejemplos son especificaciones para simulación y no sustituyen un analizador, una implementación ni la validación de un sistema de vuelo real.
 

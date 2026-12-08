@@ -1,27 +1,30 @@
 # Benchmark de procesamiento intensivo
 
-Este directorio implementa la **criba de Eratóstenes** en Python, R y Rust. Los tres programas reciben el mismo límite `N` y cuentan los números primos entre 2 y `N`, inclusive. Se usa el mismo algoritmo iterativo en las tres implementaciones para hacer comparables la carga y el resultado.
+Este directorio implementa la **criba de Eratóstenes** en Python, R, Rust y Mojo. Los cuatro programas reciben el mismo límite `N` y cuentan los números primos entre 2 y `N`, inclusive. Se usa el mismo algoritmo iterativo en las cuatro implementaciones para hacer comparables la carga y el resultado.
 
 ## Requisitos
 
-- Python 3.10 o posterior.
-- R para Windows, accesible mediante la instalación local `TEMA 2/tools/R/R-4.6.2`, o `Rscript` en `PATH` con su `Rterm.exe` asociado.
-- Rust con el target anfitrión instalado. La configuración local preparada para esta carpeta usa Rust GNU, MinGW-w64 y las rutas de `TEMA 2/tools`.
-- En Windows, el ejecutor crea temporalmente una unidad `SUBST` sin espacios para evitar el problema del enlazador GNU con rutas que contienen espacios. La unidad se desmonta al terminar.
+- Linux o WSL 2 para medir los cuatro lenguajes (Mojo no existe para Windows nativo; en Windows el ejecutor mide solo Python, R y Rust).
+- Python 3.10 o posterior, R (`Rscript`), Rust (`cargo`) y Mojo (`mojo` en `PATH`). No se requieren paquetes de Python ni crates externos.
 
-No se requieren paquetes de Python ni crates externos.
+Preparación usada en Ubuntu 24.04 (como root):
+
+```bash
+apt-get install -y r-base-core rustup build-essential python3-venv
+rustup default stable
+python3 -m venv /opt/mojo && /opt/mojo/bin/pip install mojo
+```
 
 ## Ejecutar
 
-Desde la raíz del repositorio:
+Desde `TEMA 2` dentro de WSL. Se copia al sistema de archivos de Linux para no medir el acceso a `/mnt/c`:
 
-```powershell
-python ".\TEMA 2\Codigo\Benchmark\run_benchmark.py" --limit 1000000 --runs 5 --warmups 1
+```bash
+mkdir -p ~/tema2/Codigo && cp -r Codigo/Benchmark ~/tema2/Codigo/
+PATH=/opt/mojo/bin:$PATH python3 ~/tema2/Codigo/Benchmark/run_benchmark.py --limit 10000000 --runs 5 --warmups 1 --output "$PWD/Informe/benchmark_results.csv"
 ```
 
-`--limit` establece `N` y acepta valores entre 2 y 10 000 000; `--runs` es el número de mediciones por lenguaje y `--warmups` el número de ejecuciones de calentamiento que se descartan. El ejecutor compila Rust una vez en modo `release`, verifica cada salida y rota el orden de los lenguajes entre repeticiones. La duración medida incluye el inicio del proceso y la ejecución del algoritmo, pero no la compilación de Rust.
-
-El resumen se muestra en consola y se guarda en `TEMA 2/Informe/benchmark_results.csv`. El CSV incluye versiones, configuración del equipo, media y desviación estándar del tiempo, y la mayor memoria pico observada. La memoria se obtiene del contador de pico de Windows o de `VmHWM` en Linux; no se sustituye por una estimación si el sistema no permite medirla. En Windows, R se ejecuta mediante `Rterm.exe` directamente (en vez del lanzador `Rscript.exe`) para que la medición abarque el proceso que ejecuta el algoritmo; si no está disponible, el ejecutor informa el error en vez de presentar una medición subestimada.
+`--limit` establece `N` (entre 2 y 10 000 000); `--runs` es el número de mediciones por lenguaje y `--warmups` las ejecuciones de calentamiento descartadas. El ejecutor compila Rust y Mojo una vez, verifica cada salida y rota el orden de los lenguajes. La duración incluye el inicio del proceso y el algoritmo, no la compilación. La memoria es el pico `VmHWM` en Linux (contador de pico en Windows).
 
 ## Algoritmo y validación
 
@@ -35,18 +38,8 @@ Cada implementación inicializa una marca por entero, descarta 0 y 1, y para cad
 
 Las representaciones de memoria no son idénticas entre lenguajes y el tiempo incluye el costo de iniciar cada intérprete o ejecutable. Por ello, las cifras describen estas implementaciones y este equipo; no deben interpretarse como una clasificación universal de los lenguajes.
 
-## Entorno instalado para esta ejecución
+## Entorno de la ejecución registrada
 
-- CPU: AMD Ryzen 5 5600GT with Radeon Graphics.
-- Sistema operativo: Windows 11 Pro, 64 bits.
-- Memoria física detectada: aproximadamente 15,4 GiB.
-- Python: 3.14.
-- R: 4.6.2.
-- Rust: 1.100.1, target `x86_64-pc-windows-gnu`.
-- MinGW-w64/GCC: 16.2.0, runtime UCRT.
-
-Los toolchains instalados localmente están en `TEMA 2/tools/` y se excluyen del control de versiones; no forman parte del código fuente entregable. En otro equipo se deben instalar los toolchains correspondientes y configurar `Rscript`, `cargo` y el enlazador GNU en `PATH`.
-
-## Estado de Mojo
-
-La documentación oficial de Mojo ofrece instalación para Linux y macOS, no para Windows nativo. Este equipo no tiene WSL configurado. No se incluyó una implementación ni se inventó un resultado de Mojo; para completar la comparación de cuatro lenguajes se requiere un entorno Linux/WSL autorizado y una ejecución medida allí.
+- CPU: AMD Ryzen 5 7520U with Radeon Graphics, 8 procesadores lógicos; 7,38 GiB asignados a WSL 2.
+- Ubuntu 24.04 en WSL 2 sobre Windows 11 Pro.
+- Python 3.12.3, R 4.3.3, rustc 1.100.1, Mojo 1.2.0.

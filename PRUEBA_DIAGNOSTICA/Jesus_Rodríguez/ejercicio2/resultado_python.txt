@@ -1,18 +1,20 @@
 EJERCICIO 2 - Pascal / (x+1)^n (Python)
 
-Coeficientes n=5: [1, 5, 10, 10, 5, 1]
-(x+1)^5 = x^5 + 5x^4 + 10x^3 + 10x^2 + 5x + 1
+Coeficientes n=7: [1, 7, 21, 35, 35, 21, 7, 1]
+(x+1)^7 = x^7 + 7x^6 + 21x^5 + 35x^4 + 35x^3 + 21x^2 + 7x + 1
 
-f(2) = (2+1)^5
-  termino 0: 1 * 2^5 = 32
-  termino 1: 5 * 2^4 = 80
-  termino 2: 10 * 2^3 = 80
-  termino 3: 10 * 2^2 = 40
-  termino 4: 5 * 2^1 = 10
-  termino 5: 1 * 2^0 = 1
-  Suma = 243
+f(3) = (3+1)^7
+  termino 0: 1 * 3^7 = 2187
+  termino 1: 7 * 3^6 = 5103
+  termino 2: 21 * 3^5 = 5103
+  termino 3: 35 * 3^4 = 2835
+  termino 4: 35 * 3^3 = 945
+  termino 5: 21 * 3^2 = 189
+  termino 6: 7 * 3^1 = 21
+  termino 7: 1 * 3^0 = 1
+  Suma = 16384
 
 Generacion n=100:
   C(100,50) = 100891344545564193334812497256
-  Tiempo total 1000 generaciones: 374654.60 us
-  Tiempo por generacion: 374.65 us
+  Tiempo total 1000 generaciones: 796152.40 us
+  Tiempo por generacion: 796.15 us

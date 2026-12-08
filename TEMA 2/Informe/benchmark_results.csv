@@ -1,4 +1,5 @@
 language,runtime_version,N,prime_count,runs,mean_time_ms,stdev_time_ms,peak_memory_mb,cpu,logical_cores,ram_gib,os
-Python,Python 3.14.5,10000000,664579,5,1032.526,9.857,20.121,AMD Ryzen 5 5600GT with Radeon Graphics,12,15.40,Windows-11-10.0.26100-SP0
-R,Rscript (R) version 4.6.2 (2026-10-29),10000000,664579,5,1537.755,9.255,109.75,AMD Ryzen 5 5600GT with Radeon Graphics,12,15.40,Windows-11-10.0.26100-SP0
-Rust,rustc 1.100.1 (20ddd0171 2026-11-25),10000000,664579,5,30.311,2.82,12.797,AMD Ryzen 5 5600GT with Radeon Graphics,12,15.40,Windows-11-10.0.26100-SP0
+Python,Python 3.12.3,10000000,664579,5,1439.334,31.821,19.164,AMD Ryzen 5 7520U with Radeon Graphics,8,7.38,Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+R,Rscript (R) version 4.3.3 (2024-02-29),10000000,664579,5,2761.625,47.86,100.961,AMD Ryzen 5 7520U with Radeon Graphics,8,7.38,Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Rust,rustc 1.100.1 (20ddd0171 2026-11-25),10000000,664579,5,87.347,6.871,11.383,AMD Ryzen 5 7520U with Radeon Graphics,8,7.38,Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Mojo,Mojo 1.2.0 (2016d0cd),10000000,664579,5,201.973,14.741,19.422,AMD Ryzen 5 7520U with Radeon Graphics,8,7.38,Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39

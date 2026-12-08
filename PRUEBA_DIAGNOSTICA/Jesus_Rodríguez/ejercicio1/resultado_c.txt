@@ -13,5 +13,5 @@ Ejemplos del enunciado:
 
 Lista de prueba: 500 movimientos, posicion inicial a2
   Resultado: movimiento CORRECTO
-  Tiempo 10 repeticiones x 500 movimientos: 18.20 us
-  Tiempo n=100 (100 movimientos x 100 repeticiones): 36.40 us
+  Tiempo 10 repeticiones x 500 movimientos: 24.60 us
+  Tiempo n=100 (100 movimientos x 100 repeticiones): 47.50 us

@@ -171,6 +171,10 @@ def _hardware_details() -> dict[str, str]:
     elif sys.platform.startswith("linux") and hasattr(os, "sysconf"):
         page_size = os.sysconf("SC_PAGE_SIZE")
         pages = os.sysconf("SC_PHYS_PAGES")
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                details["cpu"] = line.partition(":")[2].strip()
+                break
         details["ram_gib"] = f"{page_size * pages / (1024 ** 3):.2f}"
     return details
 
@@ -331,11 +335,20 @@ def _resolve_commands(
         sys.executable,
         str(python_script),
     ]
-    return {
+    commands = {
         "Python": python,
         "R": r_command,
         "Rust": [str(executable)],
     }
+
+    # Mojo no existe en Windows nativo: solo se mide donde esté en PATH (Linux/WSL).
+    mojo = shutil.which("mojo", path=env.get("PATH"))
+    if mojo:
+        binary = rust_project / "target" / "criba_mojo"
+        source = mapped_root / "Codigo" / "Benchmark" / "Mojo" / "criba.mojo"
+        subprocess.run([mojo, "build", str(source), "-o", str(binary)], env=env, check=True)
+        commands["Mojo"] = [str(binary)]
+    return commands
 
 
 def _run_one(
@@ -384,7 +397,7 @@ def _write_results(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Benchmark de la criba de Eratóstenes en Python, R y Rust."
+        description="Benchmark de la criba de Eratóstenes en Python, R, Rust y Mojo."
     )
     parser.add_argument("--limit", type=int, default=1_000_000)
     parser.add_argument("--runs", type=int, default=5)
@@ -419,6 +432,8 @@ def main() -> None:
             "R": _command_version([env["TEMA2_RSCRIPT"], "--version"], env),
             "Rust": _command_version([str(rustc), "--version"], env),
         }
+        if "Mojo" in commands:
+            versions["Mojo"] = _command_version(["mojo", "--version"], env)
         expected = _expected_count(args.limit)
         results: dict[str, list[float]] = {name: [] for name in commands}
         peak_memory: dict[str, float] = {name: 0.0 for name in commands}
