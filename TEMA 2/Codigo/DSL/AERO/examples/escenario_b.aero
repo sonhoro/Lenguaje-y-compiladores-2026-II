@@ -1,0 +1,72 @@
+mision entrega_controlada(destino_x, destino_y, altitud_objetivo, punto_espera_x, punto_espera_y, altitud_espera)
+    bateria = leer_bateria();
+    despeje = distancia_obstaculo();
+
+    si no lectura_valida(bateria) o no lectura_valida(despeje) entonces
+        registrar_evento("Prechequeo invalido; no despegar");
+        desarmar_motores();
+    sino_si valor(bateria) < 40 porciento entonces
+        registrar_evento("Bateria insuficiente para entrega");
+        desarmar_motores();
+    sino_si valor(despeje) < 5 m entonces
+        registrar_evento("Despeje inicial insuficiente");
+        desarmar_motores();
+    sino
+        armar_motores();
+        despegar(8 m);
+        mision_activa = verdadero;
+        bloqueos = 0;
+        aproximaciones_inestables = 0;
+
+        mientras mision_activa hacer
+            bateria = leer_bateria();
+            despeje = distancia_obstaculo();
+
+            si no lectura_valida(bateria) o no lectura_valida(despeje) entonces
+                registrar_evento("Lectura invalida en vuelo; abortar entrega");
+                activar_retorno_base();
+                mision_activa = falso;
+            sino_si valor(bateria) < 25 porciento entonces
+                registrar_evento("Margen energetico insuficiente");
+                activar_retorno_base();
+                mision_activa = falso;
+            sino_si valor(despeje) < 3.5 m entonces
+                bloqueos = bloqueos + 1;
+                mantener_posicion();
+
+                si bloqueos >= 3 entonces
+                    registrar_evento("Bloqueo persistente; usar ruta alternativa");
+                    activar_retorno_base();
+                    mision_activa = falso;
+                fin_si
+            sino
+                bloqueos = 0;
+                mover_a(destino_x, destino_y, altitud_objetivo);
+
+                si objetivo_alcanzado() entonces
+                    si orientacion_estable() entonces
+                        liberar_carga();
+                        registrar_evento("Entrega confirmada");
+                        mover_a(punto_espera_x, punto_espera_y, altitud_espera);
+                        aterrizar_seguro();
+                        mision_activa = falso;
+                    sino
+                        aproximaciones_inestables = aproximaciones_inestables + 1;
+                        mantener_posicion();
+
+                        si aproximaciones_inestables >= 3 entonces
+                            registrar_evento("Inestabilidad persistente; abortar entrega");
+                            activar_retorno_base();
+                            mision_activa = falso;
+                        fin_si
+                    fin_si
+                fin_si
+            fin_si
+        fin_mientras
+
+        mientras no aterrizaje_confirmado() hacer
+            esperar_segundos(0.5);
+        fin_mientras
+        desarmar_motores();
+    fin_si
+fin_mision
