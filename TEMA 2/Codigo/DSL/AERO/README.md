@@ -1,6 +1,6 @@
 # AERO: programas de misión
 
-Este directorio contiene los dos programas de ejemplo definidos en [Actividad_III_DSL_AERO.md](../../../Informe/Actividad_III_DSL_AERO.md):
+Este directorio contiene los dos programas de ejemplo definidos en la Actividad III del [Informe_2.pdf](../../../Informe/Informe_2.pdf):
 
 - `examples/escenario_a.aero`: patrulla con evasión y umbral crítico de batería.
 - `examples/escenario_b.aero`: entrega con prechequeo, control de bloqueos y liberación condicionada de carga.
